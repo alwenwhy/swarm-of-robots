@@ -4,7 +4,7 @@ from ocp_vscode import show
 T = 15        
 W = 15      
 L1 = 108        #для себя - одна единица - 12 мм
-L2 = 81 
+L2 = 93 
 HOLE_D = 4.3     
 SPACING = 12 
 R = T / 2    
