@@ -2,8 +2,8 @@ from build123d import *
 from ocp_vscode import show
 
 LENGTH = 20
-PIN_WIDTH = 5.8
-PIN_HEIGHT = 3.8
+PIN_WIDTH = 6
+PIN_HEIGHT = 4
 PIN_RADIUS = 1
 AXIS_DIAMETER = 5.2
 CROSS_ARM_WIDTH = 2
