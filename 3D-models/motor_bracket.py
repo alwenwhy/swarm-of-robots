@@ -3,29 +3,75 @@ from ocp_vscode import show
 
 unit_size = 8.0
 unit_height = 9.6
-
 RECT_LENGTH = 20
 RECT_WIDTH = 7
 RECT_HEIGHT = 22
 OFFSET = 30
 
-with BuildPart() as lid:
-    length = unit_size * 16.75
-    width = unit_size * 6
-    height = unit_height
+length = unit_size * 16.75
+width = unit_size * 6
+height = unit_height
+
+STRIP_W = 7.38
+STRIP_H = 7.76
+HOLE_D = 4.8
+HOLE_SPACING = 7.97
+COLLAR_D = 6.2
+COLLAR_H = 0.8
+
+STRIP_L = length
+x_positions = [-length/2 + OFFSET, length/2 - OFFSET]
+
+clearance = RECT_LENGTH/2 + COLLAR_D/2 + 1
+
+N_HOLES = int((length - STRIP_W) // HOLE_SPACING)
+all_xs = [(i - (N_HOLES - 1)/2) * HOLE_SPACING for i in range(N_HOLES)]
+hole_xs = [hx for hx in all_xs if all(abs(hx - x) > clearance for x in x_positions)]
+
+with BuildPart() as plate:
     Box(length, width, height)
-    
-    x_positions = [-length/2 + OFFSET, length/2 - OFFSET]
+    fillet(plate.edges().filter_by(Axis.Z), radius=2)
     y_positions = [-width/2 + RECT_WIDTH/2, width/2 - RECT_WIDTH/2]
-    
     for x in x_positions:
         for y in y_positions:
-            with Locations((x, y, -height/2)):  # <-- сдвиг на нижнюю грань пластины
+            with Locations((x, y, -height/2)):
                 Box(RECT_LENGTH, RECT_WIDTH, RECT_HEIGHT,
-                    align=(Align.CENTER, Align.CENTER, Align.MAX),  # растут вниз
+                    align=(Align.CENTER, Align.CENTER, Align.MAX), mode=Mode.ADD)
+
+with BuildPart() as strip:
+    Box(STRIP_L, STRIP_W, STRIP_H, align=(Align.CENTER,)*3)
+    for hx in hole_xs:
+        for cs in (-1, 1):
+            with Locations((hx, cs*(STRIP_W/2 + COLLAR_H/2), 0)):
+                Cylinder(radius=COLLAR_D/2, height=COLLAR_H,
+                         rotation=(90,0,0), align=(Align.CENTER,)*3, mode=Mode.ADD)
+    hole_plane = Plane(origin=(0,0,0), x_dir=(1,0,0), z_dir=(0,1,0))
+    with Locations(hole_plane):
+        for hx in hole_xs:
+            with Locations((hx, 0, 0)):
+                Hole(radius=HOLE_D/2, depth=STRIP_W + 2*COLLAR_H)
+
+with BuildPart() as lid:
+    insert(plate.part)
+
+    GAP = 10
+    cy_off = width/2 + STRIP_W/2 + GAP
+    cz = -height/2 - STRIP_H/2 - 5
+
+    for side in (-1, 1):
+        with Locations((0, side*cy_off, cz)):
+            insert(strip.part)
+
+        for x in x_positions:
+            y_nock_edge = side * width/2
+            y_strip_edge = side * (width/2 + GAP)
+
+            y_conn = (y_nock_edge + y_strip_edge) / 2
+            len_conn = abs(y_strip_edge - y_nock_edge) 
+
+            with Locations((x, y_conn, cz)):
+                Box(RECT_LENGTH, len_conn, STRIP_H,
+                    align=(Align.CENTER, Align.CENTER, Align.CENTER),
                     mode=Mode.ADD)
-    
-    roundable_edges = lid.edges().filter_by(Axis.Z)
-    fillet(roundable_edges, radius=2)
 
 show(lid.part)
