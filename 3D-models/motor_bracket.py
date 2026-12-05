@@ -16,13 +16,11 @@ STRIP_W = 7.38
 STRIP_H = 7.76
 HOLE_D = 4.8
 HOLE_SPACING = 7.97
-COLLAR_D = 6.2
-COLLAR_H = 0.8
 
 STRIP_L = length
 x_positions = [-length/2 + OFFSET, length/2 - OFFSET]
 
-clearance = RECT_LENGTH/2 + COLLAR_D/2 + 1
+clearance = RECT_LENGTH/2 + 1
 
 N_HOLES = int((length - STRIP_W) // HOLE_SPACING)
 all_xs = [(i - (N_HOLES - 1)/2) * HOLE_SPACING for i in range(N_HOLES)]
@@ -40,16 +38,11 @@ with BuildPart() as plate:
 
 with BuildPart() as strip:
     Box(STRIP_L, STRIP_W, STRIP_H, align=(Align.CENTER,)*3)
-    for hx in hole_xs:
-        for cs in (-1, 1):
-            with Locations((hx, cs*(STRIP_W/2 + COLLAR_H/2), 0)):
-                Cylinder(radius=COLLAR_D/2, height=COLLAR_H,
-                         rotation=(90,0,0), align=(Align.CENTER,)*3, mode=Mode.ADD)
     hole_plane = Plane(origin=(0,0,0), x_dir=(1,0,0), z_dir=(0,1,0))
     with Locations(hole_plane):
         for hx in hole_xs:
             with Locations((hx, 0, 0)):
-                Hole(radius=HOLE_D/2, depth=STRIP_W + 2*COLLAR_H)
+                Hole(radius=HOLE_D/2, depth=STRIP_W)
 
 with BuildPart() as lid:
     insert(plate.part)
@@ -65,9 +58,8 @@ with BuildPart() as lid:
         for x in x_positions:
             y_nock_edge = side * width/2
             y_strip_edge = side * (width/2 + GAP)
-
             y_conn = (y_nock_edge + y_strip_edge) / 2
-            len_conn = abs(y_strip_edge - y_nock_edge) 
+            len_conn = abs(y_strip_edge - y_nock_edge)
 
             with Locations((x, y_conn, cz)):
                 Box(RECT_LENGTH, len_conn, STRIP_H,
