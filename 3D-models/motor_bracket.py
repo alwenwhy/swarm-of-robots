@@ -39,7 +39,7 @@ slot_xs = [(i - (N_SLOTS - 1)/2) * PITCH for i in range(N_SLOTS)]
 
 SCREW_R = 1.5
 SCREW_DEPTH = 7
-SCREW_Y_INSET = 2  # насколько ближе к центру (мм)
+SCREW_Y_INSET = 2 
 
 with BuildPart() as plate:
     Box(length, width, height)
@@ -58,7 +58,7 @@ with BuildPart() as plate:
                 Box(RECT_LENGTH, RECT_WIDTH, RECT_HEIGHT,
                     align=(Align.CENTER, Align.CENTER, Align.MAX), mode=Mode.ADD)
 
-    # Глухие отверстия под шурупы (красные точки), сдвинуты к центру
+   
     for hx in (x_positions + [0]):
         for hy in y_positions:
             hy_adj = hy - SCREW_Y_INSET if hy > 0 else hy + SCREW_Y_INSET
@@ -66,6 +66,13 @@ with BuildPart() as plate:
                 Cylinder(radius=SCREW_R, height=SCREW_DEPTH,
                          align=(Align.CENTER, Align.CENTER, Align.MAX),
                          mode=Mode.SUBTRACT)
+
+ 
+    side_x = -length/2 + margin/2
+    with Locations((side_x, 0, height/2)):
+        Cylinder(radius=SCREW_R, height=SCREW_DEPTH,
+                 align=(Align.CENTER, Align.CENTER, Align.MAX),
+                 mode=Mode.SUBTRACT)
 
 with BuildPart() as strip:
     Box(STRIP_L, STRIP_W, STRIP_H, align=(Align.CENTER,)*3)
