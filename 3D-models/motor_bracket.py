@@ -28,7 +28,7 @@ hole_xs = [hx for hx in all_xs if all(abs(hx - x) > clearance for x in x_positio
 
 WEB = 2 * unit_size
 SLOT_L = 17.5
-SLOT_W = 55
+SLOT_W = 50
 SLOT_R = 2
 PITCH = SLOT_L + WEB
 
@@ -36,6 +36,10 @@ margin = WEB
 usable = length - 2 * margin
 N_SLOTS = int((usable - SLOT_L) // PITCH) + 1
 slot_xs = [(i - (N_SLOTS - 1)/2) * PITCH for i in range(N_SLOTS)]
+
+SCREW_R = 1.5
+SCREW_DEPTH = 7
+SCREW_Y_INSET = 2  # насколько ближе к центру (мм)
 
 with BuildPart() as plate:
     Box(length, width, height)
@@ -53,6 +57,15 @@ with BuildPart() as plate:
             with Locations((x, y, -height/2)):
                 Box(RECT_LENGTH, RECT_WIDTH, RECT_HEIGHT,
                     align=(Align.CENTER, Align.CENTER, Align.MAX), mode=Mode.ADD)
+
+    # Глухие отверстия под шурупы (красные точки), сдвинуты к центру
+    for hx in (x_positions + [0]):
+        for hy in y_positions:
+            hy_adj = hy - SCREW_Y_INSET if hy > 0 else hy + SCREW_Y_INSET
+            with Locations((hx, hy_adj, height/2)):
+                Cylinder(radius=SCREW_R, height=SCREW_DEPTH,
+                         align=(Align.CENTER, Align.CENTER, Align.MAX),
+                         mode=Mode.SUBTRACT)
 
 with BuildPart() as strip:
     Box(STRIP_L, STRIP_W, STRIP_H, align=(Align.CENTER,)*3)
