@@ -8,8 +8,8 @@ RECT_WIDTH = 7
 RECT_HEIGHT = 22
 OFFSET = 30
 
-length = unit_size * 16.75
-width = unit_size * 6
+length = unit_size * 18.75
+width = unit_size * 9
 height = unit_height
 
 STRIP_W = 7.38
@@ -26,8 +26,26 @@ N_HOLES = int((length - STRIP_W) // HOLE_SPACING)
 all_xs = [(i - (N_HOLES - 1)/2) * HOLE_SPACING for i in range(N_HOLES)]
 hole_xs = [hx for hx in all_xs if all(abs(hx - x) > clearance for x in x_positions)]
 
+WEB = 2 * unit_size
+SLOT_L = 17.5
+SLOT_W = 55
+SLOT_R = 2
+PITCH = SLOT_L + WEB
+
+margin = WEB
+usable = length - 2 * margin
+N_SLOTS = int((usable - SLOT_L) // PITCH) + 1
+slot_xs = [(i - (N_SLOTS - 1)/2) * PITCH for i in range(N_SLOTS)]
+
 with BuildPart() as plate:
     Box(length, width, height)
+
+    for sx in slot_xs:
+        with BuildSketch(Location((sx, 0, height/2))):
+            Rectangle(SLOT_L, SLOT_W, align=(Align.CENTER, Align.CENTER))
+            fillet(vertices(), radius=SLOT_R)
+        extrude(amount=height, dir=(0, 0, -1), mode=Mode.SUBTRACT)
+
     fillet(plate.edges().filter_by(Axis.Z), radius=2)
     y_positions = [-width/2 + RECT_WIDTH/2, width/2 - RECT_WIDTH/2]
     for x in x_positions:
@@ -67,3 +85,4 @@ with BuildPart() as lid:
                     mode=Mode.ADD)
 
 show(lid.part)
+export_stl(lid.part, "bracket.stl")
