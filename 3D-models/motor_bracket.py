@@ -97,9 +97,10 @@ with BuildPart() as strip:
 with BuildPart() as lid:
     insert(plate.part)
 
-    GAP = 10
+    GAP = 14
+    DROP = 2.920
     cy_off = width/2 + STRIP_W/2 + GAP
-    cz = -height/2 - STRIP_H/2 - 5
+    cz = -height/2 - STRIP_H/2 - 5 - DROP
 
     for side in (-1, 1):
         with Locations((0, side*cy_off, cz)):
