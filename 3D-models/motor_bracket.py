@@ -14,7 +14,7 @@ height = unit_height
 
 STRIP_W = 7.38
 STRIP_H = 7.76
-HOLE_D = 4.8
+HOLE_D = 5.6
 HOLE_SPACING = 7.97
 
 STRIP_L = length
@@ -39,7 +39,11 @@ slot_xs = [(i - (N_SLOTS - 1)/2) * PITCH for i in range(N_SLOTS)]
 
 SCREW_R = 1.5
 SCREW_DEPTH = 7
-SCREW_Y_INSET = 2 
+SCREW_Y_INSET = 2
+
+CONN_HOLE_R = 1.5
+RIGHT_INSET = 9.0
+EDGE_INSET = 2.5
 
 with BuildPart() as plate:
     Box(length, width, height)
@@ -57,8 +61,17 @@ with BuildPart() as plate:
             with Locations((x, y, -height/2)):
                 Box(RECT_LENGTH, RECT_WIDTH, RECT_HEIGHT,
                     align=(Align.CENTER, Align.CENTER, Align.MAX), mode=Mode.ADD)
+            x_edge = 1 if x < 0 else -1
+            hole_x = x + x_edge * (RECT_LENGTH/2 - RIGHT_INSET)
+            top_z  = -height/2 - EDGE_INSET
+            bot_z  = -height/2 - RECT_HEIGHT + EDGE_INSET
+            for hz in (top_z, bot_z):
+                with Locations((hole_x, y, hz)):
+                    Cylinder(radius=CONN_HOLE_R, height=RECT_WIDTH + 2,
+                             rotation=(90, 0, 0),
+                             align=(Align.CENTER, Align.CENTER, Align.CENTER),
+                             mode=Mode.SUBTRACT)
 
-   
     for hx in (x_positions + [0]):
         for hy in y_positions:
             hy_adj = hy - SCREW_Y_INSET if hy > 0 else hy + SCREW_Y_INSET
@@ -67,7 +80,6 @@ with BuildPart() as plate:
                          align=(Align.CENTER, Align.CENTER, Align.MAX),
                          mode=Mode.SUBTRACT)
 
- 
     side_x = -length/2 + margin/2
     with Locations((side_x, 0, height/2)):
         Cylinder(radius=SCREW_R, height=SCREW_DEPTH,
