@@ -8,8 +8,8 @@ length = unit_size * 18.75
 width = unit_size * 9          
 height = unit_height          
 
-SLOT_X = 3.2
-SLOT_Y = 3.2
+SLOT_X = 3.4
+SLOT_Y = 15.2
 SLOT_DEPTH = height
 side_x = -length / 2 + OFFSET - 21.9
 side_x_right = length / 2 - OFFSET + 21.9
@@ -23,6 +23,9 @@ SUPPORT_W = 8.5
 SUPPORT_D = 20
 SUPPORT_H = 20
 
+CBORE_R = 6.5/2
+CBORE_DEPTH = 1.5
+
 with BuildPart() as assembly:
     with BuildPart() as platform:
         Box(length, width, height)
@@ -32,6 +35,20 @@ with BuildPart() as assembly:
             with Locations((side_x, 0)):
                 Rectangle(SLOT_X, SLOT_Y, align=(Align.CENTER, Align.CENTER))
         extrude(amount=-SLOT_DEPTH, mode=Mode.SUBTRACT)
+
+        for hx in x_positions + [0]:
+            for hy_sign in (-1, 1):
+                hy_base = hy_sign * y_base        
+                hy_adj = hy_base - hy_sign * SCREW_Y_INSET 
+                with Locations((hx, hy_adj, height / 2)):
+                    Cylinder(CBORE_R, CBORE_DEPTH,
+                             align=(Align.CENTER, Align.CENTER, Align.MAX),
+                             mode=Mode.SUBTRACT)
+
+        with Locations((side_x_right, 0, height / 2)):
+            Cylinder(CBORE_R, CBORE_DEPTH,
+                     align=(Align.CENTER, Align.CENTER, Align.MAX),
+                     mode=Mode.SUBTRACT)
 
     insert(platform.part)
 

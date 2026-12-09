@@ -64,7 +64,7 @@ with BuildPart() as plate:
             x_edge = 1 if x < 0 else -1
             hole_x = x + x_edge * (RECT_LENGTH/2 - RIGHT_INSET)
             top_z  = -height/2 - EDGE_INSET
-            bot_z  = -height/2 - RECT_HEIGHT + EDGE_INSET
+            bot_z  = -height/2 - RECT_HEIGHT + EDGE_INSET -0.7
             for hz in (top_z, bot_z):
                 with Locations((hole_x, y, hz)):
                     Cylinder(radius=CONN_HOLE_R, height=RECT_WIDTH + 2,
@@ -118,4 +118,4 @@ with BuildPart() as lid:
                     mode=Mode.ADD)
 
 show(lid.part)
-export_stl(lid.part, "bracket.stl")
+export_stl(lid.part, "motor_bracket.stl")
