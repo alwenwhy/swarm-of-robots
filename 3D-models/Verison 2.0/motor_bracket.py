@@ -5,7 +5,7 @@ unit_size = 8.0
 unit_height = 9.6
 RECT_LENGTH = 20
 RECT_WIDTH = 7
-RECT_HEIGHT = 22
+RECT_HEIGHT = 24
 OFFSET = 30
 
 length = unit_size * 18.75
@@ -39,12 +39,14 @@ slot_xs = [(i - (N_SLOTS - 1)/2) * PITCH for i in range(N_SLOTS)]
 
 SCREW_R = 1.5
 SCREW_DEPTH = 7
-SCREW_Y_INSET = 2
+SCREW_Y_INSET = 1
 
 CONN_HOLE_R = 1.5
 RIGHT_INSET = 9.0
 EDGE_INSET = 2.5
 
+extra = RECT_HEIGHT - 22
+X_OFFSET = 3
 with BuildPart() as plate:
     Box(length, width, height)
 
@@ -64,7 +66,7 @@ with BuildPart() as plate:
             x_edge = 1 if x < 0 else -1
             hole_x = x + x_edge * (RECT_LENGTH/2 - RIGHT_INSET)
             top_z  = -height/2 - EDGE_INSET
-            bot_z  = -height/2 - RECT_HEIGHT + EDGE_INSET -0.7
+            bot_z  = -height/2 - RECT_HEIGHT + EDGE_INSET -0.7 + extra
             for hz in (top_z, bot_z):
                 with Locations((hole_x, y, hz)):
                     Cylinder(radius=CONN_HOLE_R, height=RECT_WIDTH + 2,
@@ -74,17 +76,17 @@ with BuildPart() as plate:
 
     for hx in (x_positions + [0]):
         for hy in y_positions:
-            hy_adj = hy - SCREW_Y_INSET if hy > 0 else hy + SCREW_Y_INSET
-            with Locations((hx, hy_adj, height/2)):
-                Cylinder(radius=SCREW_R, height=SCREW_DEPTH,
-                         align=(Align.CENTER, Align.CENTER, Align.MAX),
-                         mode=Mode.SUBTRACT)
+            hy_adj = hy - SCREW_Y_INSET * (1 if hy > 0 else -1)
+            if hx != 0:
+                hx_adj = hx - X_OFFSET if hx < 0 else hx + X_OFFSET
+            else:
+                hx_adj = hx
+            with Locations((hx_adj, hy_adj, height/2)):
+                            Hole(radius=SCREW_R)
 
     side_x = -length/2 + margin/2
     with Locations((side_x, 0, height/2)):
-        Cylinder(radius=SCREW_R, height=SCREW_DEPTH,
-                 align=(Align.CENTER, Align.CENTER, Align.MAX),
-                 mode=Mode.SUBTRACT)
+         Hole(radius=SCREW_R)
 
 with BuildPart() as strip:
     Box(STRIP_L, STRIP_W, STRIP_H, align=(Align.CENTER,)*3)
