@@ -10,7 +10,7 @@ height = unit_height
 CORNER_OFFSET = 4      
 HOLE_RADIUS = 1.5      
 
-POST_HEIGHT = 20.0     
+POST_HEIGHT = 37.0     
 POST_SIZE = 8.0 
 POST_HOLE = 3.0      
 POST_FILLET_R = 1.5  

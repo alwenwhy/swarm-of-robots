@@ -1,10 +1,10 @@
 from build123d import *
 from ocp_vscode import show
 
-thickness   = 3.2  
+thickness   = 3.0
 base_width  = 30.0 
 bar_depth   = 3.0   
-stem_width  = 15.0  
+stem_width  = 14.0  
 stem_length = 29.6  
 
 total_h = bar_depth + stem_length
