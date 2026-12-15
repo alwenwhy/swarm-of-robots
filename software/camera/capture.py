@@ -2,7 +2,7 @@ import cv2
 
 
 # Camera configuration
-CAMERA_DEVICE = "/dev/video0"
+CAMERA_INDEX = 0
 
 FRAME_WIDTH = 640
 FRAME_HEIGHT = 480
@@ -20,9 +20,9 @@ class Camera:
             return
 
         capture = cv2.VideoCapture(
-            CAMERA_DEVICE,
-            cv2.CAP_V4L2
-        )
+        CAMERA_INDEX,
+        cv2.CAP_V4L2
+    )
 
         if not capture.isOpened():
             capture.release()
