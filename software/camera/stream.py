@@ -28,6 +28,9 @@ UART_LOCK = Lock()
 
 
 def send_command(uart, command, *, close=False):
+    if command.startswith(b"M "):
+        _, left, right = command.split()
+        command = b"M %s %s" % (right, left)
     line = command + b"\n"
     with UART_LOCK:
         try:
