@@ -8,15 +8,15 @@ width = unit_size * 9
 height = unit_height        
 
 CORNER_OFFSET = 4      
-HOLE_RADIUS = 1.5      
+HOLE_RADIUS = 1.7      
 
 POST_HEIGHT = 37.0     
 POST_SIZE = 8.0 
-POST_HOLE = 3.0      
+POST_HOLE = 3.4      
 POST_FILLET_R = 1.5  
 
 
-CAM_HOLE_RADIUS = 2.5  
+CAM_HOLE_RADIUS = 2.7  
 
 BOARD_LENGTH = 85.0
 BOARD_WIDTH = 49.0
@@ -47,10 +47,12 @@ with BuildPart() as assembly:
 
 
         mount_positions = [
-            (-BOARD_LENGTH / 2 + MOUNT_OFFSET_X + 16, -BOARD_WIDTH / 2 + MOUNT_OFFSET_Y -2.5),
-            (BOARD_LENGTH / 2 - MOUNT_OFFSET_X, -BOARD_WIDTH / 2 + MOUNT_OFFSET_Y - 2.5),
-            (-BOARD_LENGTH / 2 + MOUNT_OFFSET_X + 16, BOARD_WIDTH / 2 - MOUNT_OFFSET_Y + 2.5),
-            (BOARD_LENGTH / 2 - MOUNT_OFFSET_X, BOARD_WIDTH / 2 - MOUNT_OFFSET_Y + 2.5),
+            (-BOARD_LENGTH / 2 + MOUNT_OFFSET_X + 16+12, -BOARD_WIDTH / 2 + MOUNT_OFFSET_Y -2.5 -3.5),
+            (BOARD_LENGTH / 2 - MOUNT_OFFSET_X + 8 , -BOARD_WIDTH / 2 + MOUNT_OFFSET_Y - 2.5 -3.5),
+            (BOARD_LENGTH / 2 - MOUNT_OFFSET_X + 8 , -BOARD_WIDTH / 2 + MOUNT_OFFSET_Y - 2.5 +2.5),
+            (-BOARD_LENGTH / 2 + MOUNT_OFFSET_X + 16+12, BOARD_WIDTH / 2 - MOUNT_OFFSET_Y + 2.5 +3.5),
+            (-BOARD_LENGTH / 2 + MOUNT_OFFSET_X + 16+12, BOARD_WIDTH / 2 - MOUNT_OFFSET_Y + 2.5 -2.5),
+            (BOARD_LENGTH / 2 - MOUNT_OFFSET_X + 8 , BOARD_WIDTH / 2 - MOUNT_OFFSET_Y + 2.5+3.5),
         ]
 
         for mx, my in mount_positions:
