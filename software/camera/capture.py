@@ -1,3 +1,5 @@
+import logging
+
 import cv2
 
 
@@ -10,6 +12,8 @@ FRAME_RATE = 10
 
 CAMERA_FORMAT = "YUYV"
 
+LOGGER = logging.getLogger(__name__)
+
 class Camera:
 
     def __init__(self):
@@ -20,9 +24,9 @@ class Camera:
             return
 
         capture = cv2.VideoCapture(
-        CAMERA_INDEX,
-        cv2.CAP_V4L2
-    )
+            CAMERA_INDEX,
+            cv2.CAP_V4L2
+        )
 
         if not capture.isOpened():
             capture.release()
@@ -30,14 +34,19 @@ class Camera:
                 f"Cannot open camera: {CAMERA_INDEX}"
             )
 
-        capture.set(
-            cv2.CAP_PROP_FOURCC,
-            cv2.VideoWriter_fourcc(*CAMERA_FORMAT)
-        )
-
-        capture.set(cv2.CAP_PROP_FRAME_WIDTH, FRAME_WIDTH)
-        capture.set(cv2.CAP_PROP_FRAME_HEIGHT, FRAME_HEIGHT)
-        capture.set(cv2.CAP_PROP_FPS, FRAME_RATE)
+        try:
+            capture.set(
+                cv2.CAP_PROP_FOURCC,
+                cv2.VideoWriter_fourcc(*CAMERA_FORMAT)
+            )
+            capture.set(cv2.CAP_PROP_FRAME_WIDTH, FRAME_WIDTH)
+            capture.set(cv2.CAP_PROP_FRAME_HEIGHT, FRAME_HEIGHT)
+            capture.set(cv2.CAP_PROP_FPS, FRAME_RATE)
+            if not capture.set(cv2.CAP_PROP_BUFFERSIZE, 1):
+                LOGGER.warning("Camera backend does not support a one-frame capture buffer")
+        except BaseException:
+            capture.release()
+            raise
 
         self._capture = capture
 
@@ -58,7 +67,7 @@ class Camera:
 
         success, frame = self._capture.read()
 
-        if not success:
+        if not success or frame is None or frame.size == 0:
             return False, None
 
         return True, frame
