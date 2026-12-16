@@ -1,9 +1,11 @@
 import argparse
 from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from ipaddress import ip_address
 import logging
 from math import isfinite
-from threading import Condition, Event, Thread
+import re
+from threading import Condition, Event, Lock, Thread
 from time import perf_counter
 
 import cv2
@@ -21,6 +23,22 @@ PORT = 8000
 JPEG_QUALITY = 80
 FRAME_WAIT_TIMEOUT = 5
 CAMERA_FAILURE_TIMEOUT = 5
+
+UART_LOCK = Lock()
+
+
+def send_command(uart, command, *, close=False):
+    line = command + b"\n"
+    with UART_LOCK:
+        try:
+            return uart.write(line) == len(line)
+        except OSError as exc:
+            LOGGER.warning("UART: %s", exc)
+            return False
+        finally:
+            if close:
+                uart.close()
+
 
 class FrameBuffer:
 
@@ -64,6 +82,26 @@ class FrameBuffer:
 class StreamHandler(BaseHTTPRequestHandler):
 
     frames = None
+
+    def do_POST(self):
+        if self.path != "/api/cmd":
+            return self.send_error(404)
+        if not ip_address(self.client_address[0]).is_private:
+            return self.send_error(403)
+        size = self.headers.get("Content-Length")
+        if size not in ("4", "5", "6", "7"):
+            return self.send_error(400)
+        self.connection.settimeout(0.2)
+        command = self.rfile.read(int(size))
+        if len(command) != int(size) or not re.fullmatch(rb"STOP|M (-1|0|1) (-1|0|1)", command):
+            return self.send_error(400)
+        if self.server.uart is None:
+            return self.send_error(503, "UART unavailable")
+        if not send_command(self.server.uart, command):
+            return self.send_error(502, "UART write failed")
+        self.send_response_only(200)
+        self.end_headers()
+        self.wfile.write(b"OK")
 
     def do_GET(self):
 
@@ -210,6 +248,7 @@ def capture_loop(
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="USB camera stream with Hailo person detection")
+    parser.add_argument("--uart", default="/dev/ttyAMA0", help="Arduino Nano serial port")
     parser.add_argument("--no-detection", action="store_true", help="Stream without loading HailoRT")
     parser.add_argument("--model", default="/usr/share/hailo-models/yolov8s_h8l.hef", help="YOLOv8 COCO HEF path")
     parser.add_argument("--confidence", type=float, default=0.5, help="Person confidence threshold (0..1)")
@@ -241,6 +280,15 @@ def main(argv: list[str] | None = None) -> int:
                 detector.open()
 
             server = resources.enter_context(ThreadingHTTPServer((HOST, PORT), StreamHandler))
+            try:
+                import serial
+                server.uart = serial.Serial(args.uart, 115200, write_timeout=0.05)
+            except (ImportError, OSError) as exc:
+                server.uart = None
+                LOGGER.warning("Track control unavailable: %s", exc)
+            else:
+                resources.callback(send_command, server.uart, b"STOP", close=True)
+                send_command(server.uart, b"STOP")
             server.daemon_threads = True
             server.timeout = 0.5
             capture_thread = Thread(
