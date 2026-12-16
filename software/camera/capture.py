@@ -27,7 +27,7 @@ class Camera:
         if not capture.isOpened():
             capture.release()
             raise RuntimeError(
-                f"Cannot open camera: {CAMERA_DEVICE}"
+                f"Cannot open camera: {CAMERA_INDEX}"
             )
 
         capture.set(

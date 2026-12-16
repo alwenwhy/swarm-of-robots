@@ -11,6 +11,8 @@ HOST = "0.0.0.0"
 PORT = 8000
 
 JPEG_QUALITY = 80
+FRAME_WAIT_TIMEOUT = 5
+CAPTURE_THREAD_JOIN_TIMEOUT = 2
 
 class FrameBuffer:
 
@@ -33,7 +35,7 @@ class FrameBuffer:
         with self.condition:
             self.condition.wait_for(
                 lambda: self.sequence > last_sequence,
-                timeout=5
+                timeout=FRAME_WAIT_TIMEOUT
             )
 
             if self.sequence <= last_sequence:
@@ -188,7 +190,7 @@ def main():
         server.server_close()
 
         if capture_thread.is_alive():
-            capture_thread.join(timeout=2)
+            capture_thread.join(timeout=CAPTURE_THREAD_JOIN_TIMEOUT)
 
         camera.release()
 
